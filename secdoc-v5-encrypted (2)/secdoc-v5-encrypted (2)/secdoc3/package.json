@@ -1,0 +1,60 @@
+{
+  "name": "secdoc",
+  "version": "1.0.0",
+  "description": "SecDoc \u2014 Secure Document Vault",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder --win --x64",
+    "build-portable": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.secdoc.vault",
+    "productName": "SecDoc",
+    "copyright": "SecDoc Secure Vault",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "highestAvailable"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SecDoc"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ],
+    "extraFiles": []
+  },
+  "devDependencies": {
+    "electron": "^42.0.0",
+    "electron-builder": "^24.9.0"
+  },
+  "dependencies": {
+    "speakeasy": "^2.0.0"
+  }
+}

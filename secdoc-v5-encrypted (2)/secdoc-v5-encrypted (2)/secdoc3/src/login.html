@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecDoc — Secure Document Vault</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#06080f;
+  --surface:#0c0f1a;
+  --card:#101422;
+  --card2:#141827;
+  --border:rgba(99,120,255,.13);
+  --border2:rgba(99,120,255,.22);
+  --accent:#5c6bff;
+  --accent2:#7b88ff;
+  --glow:rgba(92,107,255,.4);
+  --text:#eef0ff;
+  --dim:rgba(238,240,255,.6);
+  --dim2:rgba(238,240,255,.3);
+  --input:#0b0e1a;
+  --green:#22d3a0;
+  --red:#ff5f6d;
+  --amber:#f59e0b;
+  --ts:#ef4444;
+  --s:#f59e0b;
+  --c:#60a5fa;
+  --r:#4ade80;
+}
+body{font-family:'Inter','Segoe UI',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column;user-select:none;}
+
+/* TITLE BAR */
+.titlebar{height:32px;background:rgba(6,8,15,.98);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 12px;-webkit-app-region:drag;flex-shrink:0;}
+.tb-left{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim2);letter-spacing:.3px;}
+.tb-icon{width:16px;height:16px;border-radius:4px;background:linear-gradient(135deg,var(--accent),#a855f7);display:flex;align-items:center;justify-content:center;font-size:9px;}
+.wc-wrap{display:flex;-webkit-app-region:no-drag;}
+.wc{width:46px;height:32px;border:none;background:transparent;color:var(--dim2);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.wc:hover{background:rgba(255,255,255,.07);}
+.wc.cls:hover{background:#c42b1c;color:#fff;}
+
+/* LAYOUT */
+.body{flex:1;display:flex;min-height:0;}
+
+/* LEFT */
+.left{flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:40px 48px;background:var(--bg);}
+
+/* Noise mesh */
+.mesh{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle at 20% 20%,rgba(92,107,255,.08) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(168,85,247,.07) 0%,transparent 50%),radial-gradient(circle at 50% 50%,rgba(34,211,160,.04) 0%,transparent 60%);animation:meshpulse 12s ease-in-out infinite alternate;}
+@keyframes meshpulse{to{background-position:20px 20px;}}
+.grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(99,120,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(99,120,255,.03) 1px,transparent 1px);background-size:56px 56px;}
+
+/* Floating particles */
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.p{position:absolute;border-radius:50%;animation:float linear infinite;}
+@keyframes float{0%{transform:translateY(100vh) rotate(0deg);opacity:0;}10%{opacity:1;}90%{opacity:.4;}100%{transform:translateY(-20px) rotate(720deg);opacity:0;}}
+
+.brand{position:relative;z-index:1;display:flex;align-items:center;gap:14px;margin-bottom:52px;}
+.brand-icon{width:48px;height:48px;border-radius:13px;background:linear-gradient(135deg,var(--accent),#a855f7);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 0 1px rgba(92,107,255,.35),0 8px 32px rgba(92,107,255,.25);}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:.5px;}
+.brand-name span{color:var(--accent2);}
+.brand-sub{font-size:11px;color:var(--dim2);letter-spacing:.4px;margin-top:2px;}
+
+.hero{position:relative;z-index:1;margin-bottom:44px;}
+.hero h1{font-size:38px;font-weight:800;line-height:1.12;margin-bottom:14px;letter-spacing:-.5px;}
+.hero h1 em{font-style:normal;color:var(--accent2);}
+.hero p{font-size:13.5px;color:var(--dim);line-height:1.75;max-width:360px;}
+
+.features{position:relative;z-index:1;display:flex;flex-direction:column;gap:18px;}
+.feat{display:flex;align-items:flex-start;gap:13px;}
+.feat-dot{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.fd-blue{background:rgba(92,107,255,.14);border:1px solid rgba(92,107,255,.25);}
+.fd-green{background:rgba(34,211,160,.12);border:1px solid rgba(34,211,160,.22);}
+.fd-purple{background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.22);}
+.fd-amber{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);}
+.feat-body h3{font-size:13px;font-weight:700;margin-bottom:2px;}
+.feat-body p{font-size:12px;color:var(--dim);line-height:1.55;}
+
+/* status bar bottom-left */
+.status-bar{position:absolute;bottom:28px;left:48px;right:48px;z-index:1;}
+.status-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.spill{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--dim2);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:20px;padding:5px 10px;}
+.spill-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+
+/* RIGHT */
+.right{width:480px;flex-shrink:0;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;padding:36px 40px;overflow-y:auto;}
+
+.form-head{margin-bottom:28px;}
+.form-head h2{font-size:24px;font-weight:800;letter-spacing:-.3px;margin-bottom:5px;}
+.form-head p{font-size:13px;color:var(--dim);}
+
+/* Fields */
+.fl{margin-bottom:16px;}
+.fl label{display:block;font-size:11px;font-weight:700;color:var(--dim2);letter-spacing:.6px;text-transform:uppercase;margin-bottom:7px;}
+.input-wrap{position:relative;}
+.input-wrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--dim2);pointer-events:none;}
+.fl input{
+  width:100%;background:var(--input);
+  border:1px solid var(--border);border-radius:9px;
+  padding:11px 13px 11px 38px;
+  color:var(--text);font-family:inherit;font-size:14px;
+  outline:none;transition:.2s;
+}
+.fl input::placeholder{color:var(--dim2);}
+.fl input:focus{border-color:var(--accent2);background:rgba(92,107,255,.06);box-shadow:0 0 0 3px rgba(92,107,255,.1);}
+.eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--dim2);cursor:pointer;font-size:15px;padding:2px;line-height:1;}
+
+/* MFA */
+.mfa-wrap{display:flex;gap:6px;}
+.mfa-in{
+  flex:1;background:var(--input);border:1px solid var(--border);border-radius:9px;
+  padding:12px 8px;text-align:center;letter-spacing:8px;
+  font-size:19px;font-weight:700;color:var(--text);
+  font-family:'Courier New',monospace;outline:none;transition:.2s;
+}
+.mfa-in:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(92,107,255,.1);}
+.mfa-hint{font-size:11px;color:var(--dim2);margin-top:5px;}
+
+/* Sign in btn */
+.btn-sign{
+  width:100%;padding:13px;margin-top:6px;
+  background:linear-gradient(135deg,#4a56e0,var(--accent));
+  border:none;border-radius:9px;
+  color:#fff;font-family:inherit;font-size:14.5px;font-weight:700;
+  cursor:pointer;letter-spacing:.2px;
+  box-shadow:0 4px 20px rgba(92,107,255,.35);
+  transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn-sign:hover{background:linear-gradient(135deg,#3e49cc,#5462ee);box-shadow:0 6px 28px rgba(92,107,255,.5);transform:translateY(-1px);}
+.btn-sign:active{transform:translateY(0);}
+.btn-sign:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+.err{font-size:12.5px;color:#ff7b82;text-align:center;min-height:18px;margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(255,95,109,.08);border:1px solid rgba(255,95,109,.2);display:none;}
+.err.show{display:block;}
+
+/* Tier table */
+.tier-card{margin-top:22px;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px;}
+.tier-card h4{font-size:10.5px;font-weight:700;color:var(--dim2);letter-spacing:.6px;text-transform:uppercase;margin-bottom:11px;}
+.tier-row{display:flex;align-items:center;gap:9px;padding:4px 0;}
+.td{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tn{font-size:12px;font-weight:700;flex:1;}
+.tdesc{font-size:11px;color:var(--dim2);}
+
+.form-footer{margin-top:20px;text-align:center;font-size:11.5px;color:var(--dim2);}
+
+/* Demo hint */
+.demo-hint{margin-top:14px;padding:10px 14px;background:rgba(92,107,255,.06);border:1px solid rgba(92,107,255,.15);border-radius:8px;font-size:11.5px;color:var(--dim);text-align:center;line-height:1.6;}
+.demo-hint b{color:var(--accent2);}
+
+/* spinner */
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:sp .65s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="tb-left">
+    <div class="tb-icon">🔐</div>
+    <span>SecDoc — Secure Document Vault</span>
+  </div>
+  <div class="wc-wrap">
+    <button class="wc" id="minBtn">─</button>
+    <button class="wc" id="maxBtn">⬜</button>
+    <button class="wc cls" id="closeBtn">✕</button>
+  </div>
+</div>
+
+<div class="body">
+
+  <!-- LEFT PANEL -->
+  <div class="left">
+    <div class="mesh"></div>
+    <div class="grid"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="brand">
+      <div class="brand-icon">🔒</div>
+      <div>
+        <div class="brand-name">SEC<span>DOC</span></div>
+        <div class="brand-sub">SECURE DOCUMENT VAULT</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <h1>Secure.<br><em>Intelligent.</em><br>Always Protected.</h1>
+      <p>AI-powered document classification with zero-trust security. Every file classified, every access tracked, every session monitored.</p>
+    </div>
+
+    <div class="features">
+      <div class="feat">
+        <div class="feat-dot fd-blue">🤖</div>
+        <div class="feat-body">
+          <h3>AI Classification Engine</h3>
+          <p>Auto-classifies files into 4 security tiers with intelligent pattern recognition.</p>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-dot fd-purple">🛡</div>
+        <div class="feat-body">
+          <h3>Role-Based Access Control</h3>
+          <p>JIT privilege elevation. Honeypot decoys auto-lock unauthorized access.</p>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-dot fd-green">🔒</div>
+        <div class="feat-body">
+          <h3>AES-256-GCM Encryption</h3>
+          <p>Military-grade encryption for all documents at rest and in transit.</p>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-dot fd-amber">📊</div>
+        <div class="feat-body">
+          <h3>Tamper-Evident Audit Trail</h3>
+          <p>Hash-chained audit log — every access recorded with timestamp and user identity.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-pills">
+        <div class="spill"><div class="spill-dot" style="background:#22d3a0"></div>AES-256 Active</div>
+        <div class="spill"><div class="spill-dot" style="background:#5c6bff"></div>TOTP MFA</div>
+        <div class="spill"><div class="spill-dot" style="background:#a855f7"></div>Zero Trust</div>
+        <div class="spill"><div class="spill-dot" style="background:#f59e0b"></div>Honeypot Armed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right">
+    <div class="form-head">
+      <h2>Welcome back 👋</h2>
+      <p>Sign in to access your secure workspace</p>
+    </div>
+
+    <div class="fl">
+      <label>Username</label>
+      <div class="input-wrap">
+        <span class="ic">👤</span>
+        <input type="text" id="inp-user" placeholder="Enter your username" autocomplete="username">
+      </div>
+    </div>
+
+    <div class="fl">
+      <label>Password</label>
+      <div class="input-wrap">
+        <span class="ic">🔑</span>
+        <input type="password" id="inp-pass" placeholder="Enter your password" autocomplete="current-password">
+        <button class="eye" id="eyeBtn" type="button">👁</button>
+      </div>
+    </div>
+
+    <div class="fl">
+      <label>MFA Security Token</label>
+      <div class="mfa-wrap">
+        <input class="mfa-in" type="text" id="inp-mfa" maxlength="32" placeholder="e.g. Admin@2026!" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="mfa-hint">Your assigned security token — uppercase, lowercase, digits &amp; special chars (e.g. <b>Admin@2026!</b>)</div>
+    </div>
+
+    <button class="btn-sign" id="signinBtn">
+      <span>🔐</span>
+      <span id="btn-text">Sign in to SecDoc</span>
+    </button>
+
+    <div class="err" id="errStrip"></div>
+
+    <div class="tier-card">
+      <h4>Security tier access</h4>
+      <div class="tier-row"><div class="td" style="background:#ef4444"></div><div class="tn" style="color:#ef4444">TOP SECRET</div><div class="tdesc">Admin · JIT elevation</div></div>
+      <div class="tier-row"><div class="td" style="background:#f59e0b"></div><div class="tn" style="color:#f59e0b">SECRET</div><div class="tdesc">Admin · JIT elevation</div></div>
+      <div class="tier-row"><div class="td" style="background:#60a5fa"></div><div class="tn" style="color:#60a5fa">CONFIDENTIAL</div><div class="tdesc">All authenticated users</div></div>
+      <div class="tier-row"><div class="td" style="background:#4ade80"></div><div class="tn" style="color:#4ade80">RESTRICTED</div><div class="tdesc">All authenticated users</div></div>
+    </div>
+
+    <div class="demo-hint">
+      Demo: <b>admin</b> / <b>admin123</b> / <b>Admin@2026!</b> &nbsp;·&nbsp; or <b>viewer</b> / <b>viewer123</b> / <b>View$r#789</b>
+    </div>
+
+    <div class="form-footer">© 2026 SecDoc · Secure Document Intelligence Platform</div>
+  </div>
+
+</div>
+
+<script>
+  // Window controls — access window.secdoc inline to avoid race condition
+  document.getElementById('minBtn').onclick   = () => window.secdoc.minimize();
+  document.getElementById('maxBtn').onclick   = () => window.secdoc.maximize();
+  document.getElementById('closeBtn').onclick = () => window.secdoc.close();
+
+  // Password toggle
+  document.getElementById('eyeBtn').onclick = () => {
+    const p = document.getElementById('inp-pass');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  };
+
+  // Enter key
+  ['inp-user','inp-pass','inp-mfa'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+  });
+
+  document.getElementById('signinBtn').onclick = doLogin;
+
+  async function doLogin() {
+    const username = document.getElementById('inp-user').value.trim();
+    const password = document.getElementById('inp-pass').value;
+    const mfaToken  = document.getElementById('inp-mfa').value.trim();
+
+    if (!username || !password) { showErr('Username and password are required.'); return; }
+
+    const btn = document.getElementById('signinBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spin"></div><span>Signing in…</span>';
+
+    try {
+      // Always use window.secdoc — never destructure at top level (race condition)
+      const res = await window.secdoc.login({ username, password, mfaToken });
+      if (res.ok) {
+        window.location.href = 'index.html?token=' + encodeURIComponent(res.token) + '&role=' + encodeURIComponent(res.role) + '&user=' + encodeURIComponent(res.username);
+      } else {
+        showErr(res.error || 'Login failed. Check your credentials.');
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔐</span><span id="btn-text">Sign in to SecDoc</span>';
+      }
+    } catch (e) {
+      showErr('Connection error. Is the app running correctly?');
+      btn.disabled = false;
+      btn.innerHTML = '<span>🔐</span><span id="btn-text">Sign in to SecDoc</span>';
+    }
+  }
+
+  function showErr(msg) {
+    const el = document.getElementById('errStrip');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 4500);
+  }
+
+  // Floating particles
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'p';
+    const size = Math.random() * 3 + 1.5;
+    const colors = ['rgba(92,107,255,.5)','rgba(168,85,247,.4)','rgba(34,211,160,.35)','rgba(255,255,255,.15)'];
+    p.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${8+Math.random()*14}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    container.appendChild(p);
+  }
+
+  document.getElementById('inp-user').focus();
+</script>
+</body>
+</html>

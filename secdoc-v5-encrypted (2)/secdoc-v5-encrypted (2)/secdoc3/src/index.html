@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:;"/>
+<title>SecDoc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+
+<script>
+  // Bootstrap session from URL params (set by login.html)
+  (function() {
+    const p = new URLSearchParams(window.location.search);
+    window.__SECDOC_TOKEN__ = p.get('token') || '';
+    window.__SECDOC_ROLE__  = p.get('role')  || 'viewer';
+    window.__SECDOC_USER__  = decodeURIComponent(p.get('user') || 'user');
+  })();
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="renderer.js"></script>
+</body>
+</html>
